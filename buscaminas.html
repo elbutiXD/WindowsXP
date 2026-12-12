@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<style>
+  body { margin: 0; background: #c0c0c0; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; font-family: Tahoma, sans-serif; }
+  #grid { display: grid; grid-template-columns: repeat(8, 24px); border: 3px inset #fff; }
+  .cell { width: 24px; height: 24px; background: #c0c0c0; border: 2px outset #fff; font-weight: bold; font-size: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .open { border: 1px solid #808080; background: #d8d8d8; }
+  #bsod { position: fixed; inset: 0; background: #0000aa; color: #fff; font-family: "Lucida Console", monospace; font-size: 11px; padding: 12px; display: none; flex-direction: column; justify-content: space-between; }
+</style>
+</head>
+<body>
+  <div id="grid"></div>
+  <div id="bsod">
+    <div>*** STOP: 0x000000D1 (MINA_DETONADA.SYS)<br><br>Windows XP se ha cerrado para evitar daños por explosión en Buscaminas.</div>
+    <button onclick="location.reload()">Reiniciar juego</button>
+  </div>
+  <script>
+    const grid = document.getElementById('grid'), mines = new Set();
+    while (mines.size < 10) mines.add(Math.floor(Math.random() * 64));
+    for (let i = 0; i < 64; i++) {
+      const c = document.createElement('div');
+      c.className = 'cell';
+      c.onclick = () => {
+        if (mines.has(i)) { document.getElementById('bsod').style.display = 'flex'; return; }
+        c.className = 'cell open';
+        let count = 0, r = Math.floor(i / 8), col = i % 8;
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+          let nr = r + dr, nc = col + dc;
+          if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && mines.has(nr * 8 + nc)) count++;
+        }
+        if (count > 0) c.innerText = count;
+      };
+      grid.appendChild(c);
+    }
+  </script>
+</body>
+</html>
