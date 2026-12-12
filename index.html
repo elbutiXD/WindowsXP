@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Windows XP Web</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, sans-serif; user-select: none; }
+  body { overflow: hidden; height: 100vh; background: linear-gradient(#245edb 0%, #3f8cf3 55%, #55a630 56%, #2b9348 100%); }
+  #desktop { position: relative; width: 100%; height: calc(100vh - 30px); padding: 15px; display: flex; flex-direction: column; gap: 18px; }
+  .icon { width: 72px; text-align: center; color: #fff; font-size: 11px; text-shadow: 1px 1px 2px #000; cursor: pointer; }
+  .icon div { font-size: 30px; margin-bottom: 4px; }
+  .win { position: absolute; top: 40px; left: 95px; width: 340px; height: 270px; background: #ece9d8; border: 3px solid #0054e3; border-radius: 6px 6px 0 0; box-shadow: 3px 3px 10px rgba(0,0,0,.5); display: flex; flex-direction: column; resize: both; overflow: hidden; }
+  .titlebar { background: linear-gradient(#0997ff, #0053ee 8%, #0050ee 40%, #06f 88%, #003dd7); color: #fff; padding: 4px 6px; font-size: 12px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; cursor: move; }
+  .close-btn { background: #e81123; color: #fff; border: 1px solid #fff; width: 18px; height: 18px; font-size: 11px; font-weight: bold; cursor: pointer; border-radius: 3px; }
+  iframe { width: 100%; height: 100%; border: none; background: #fff; }
+  #taskbar { position: fixed; bottom: 0; width: 100%; height: 30px; background: linear-gradient(#1f5bc6, #245edb 15%, #1941a5); display: flex; align-items: center; justify-content: space-between; z-index: 9999; }
+  #start-btn { background: linear-gradient(#388e3c, #2e7d32); color: #fff; font-weight: bold; font-style: italic; border: none; height: 100%; padding: 0 16px; border-radius: 0 10px 10px 0; cursor: pointer; font-size: 14px; box-shadow: inset 0 1px 0 #81c784; }
+  #start-menu { position: fixed; bottom: 30px; left: 0; width: 220px; background: #fff; border: 2px solid #0054e3; border-radius: 6px 6px 0 0; display: none; flex-direction: column; z-index: 9998; box-shadow: 3px -3px 8px rgba(0,0,0,.4); }
+  .menu-hdr { background: linear-gradient(#1f5bc6, #3f8cf3); color: #fff; padding: 10px; font-weight: bold; font-size: 13px; }
+  .menu-item { padding: 10px; font-size: 12px; cursor: pointer; border-bottom: 1px solid #eee; }
+  .menu-item:hover { background: #2f71cd; color: #fff; }
+  #clock { background: #0f8dea; color: #fff; height: 100%; padding: 0 12px; display: flex; align-items: center; font-size: 11px; border-left: 1px solid #10378c; }
+</style>
+</head>
+<body>
+<div id="desktop" onclick="toggleStart(false)">
+  <div class="icon" ondblclick="openApp('Bloc de notas','bloc.html')" onclick="openApp('Bloc de notas','bloc.html')"><div>📝</div>Bloc de notas</div>
+  <div class="icon" ondblclick="openApp('Calculadora','calc.html')" onclick="openApp('Calculadora','calc.html')"><div>🧮</div>Calculadora</div>
+  <div class="icon" ondblclick="openApp('Buscaminas','buscaminas.html')" onclick="openApp('Buscaminas','buscaminas.html')"><div>💣</div>Buscaminas</div>
+</div>
+<div id="start-menu">
+  <div class="menu-hdr">👤 Administrador XP</div>
+  <div class="menu-item" onclick="openApp('Bloc de notas','bloc.html')">📝 Bloc de notas</div>
+  <div class="menu-item" onclick="openApp('Calculadora','calc.html')">🧮 Calculadora</div>
+  <div class="menu-item" onclick="openApp('Buscaminas','buscaminas.html')">💣 Buscaminas</div>
+  <div class="menu-item" onclick="location.reload()">🔄 Reiniciar XP</div>
+</div>
+<div id="taskbar">
+  <button id="start-btn" onclick="event.stopPropagation();toggleStart()">⊞ Inicio</button>
+  <div id="clock">12:00 PM</div>
+</div>
+<script>
+  let z = 10, offset = 0;
+  function toggleStart(force) {
+    const m = document.getElementById('start-menu');
+    m.style.display = force === false ? 'none' : (m.style.display === 'flex' ? 'none' : 'flex');
+  }
+  function openApp(title, url) {
+    toggleStart(false);
+    const win = document.createElement('div');
+    win.className = 'win';
+    win.style.zIndex = ++z;
+    win.style.top = (35 + offset) + 'px';
+    win.style.left = (85 + offset) + 'px';
+    offset = (offset + 20) % 100;
+    win.onmousedown = () => win.style.zIndex = ++z;
+    win.innerHTML = `<div class="titlebar"><span>${title}</span><button class="close-btn" onclick="this.closest('.win').remove()">X</button></div><iframe src="${url}"></iframe>`;
+    document.getElementById('desktop').appendChild(win);
+    makeDraggable(win);
+  }
+  function makeDraggable(el) {
+    const bar = el.querySelector('.titlebar');
+    bar.onmousedown = e => {
+      let sx = e.clientX - el.offsetLeft, sy = e.clientY - el.offsetTop;
+      document.onmousemove = ev => { el.style.left = (ev.clientX - sx) + 'px'; el.style.top = (ev.clientY - sy) + 'px'; };
+      document.onmouseup = () => document.onmousemove = null;
+    };
+  }
+  setInterval(() => {
+    const d = new Date();
+    document.getElementById('clock').innerText = d.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+  }, 1000);
+</script>
+</body>
+</html>
