@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<style>
+  body { margin: 0; display: flex; flex-direction: column; height: 100vh; font-family: Tahoma, sans-serif; }
+  .bar { background: #ece9d8; padding: 3px 6px; font-size: 11px; border-bottom: 1px solid #aca899; display: flex; gap: 10px; }
+  .bar span { cursor: pointer; }
+  textarea { flex: 1; border: none; outline: none; padding: 6px; font-family: "Lucida Console", monospace; font-size: 13px; resize: none; }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <span onclick="txt.value=''">Nuevo</span>
+    <span onclick="localStorage.setItem('xp_note',txt.value);alert('Guardado en memoria')">Guardar</span>
+    <span onclick="txt.value=localStorage.getItem('xp_note')||''">Abrir</span>
+  </div>
+  <textarea id="txt" placeholder="Escribe aquí..."></textarea>
+  <script>const txt = document.getElementById('txt'); txt.value = localStorage.getItem('xp_note') || '';</script>
+</body>
+</html>
